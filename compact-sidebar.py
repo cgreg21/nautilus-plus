@@ -21,19 +21,11 @@ CHOICE = os.path.join(GLib.get_user_config_dir(), 'nautilus-plus', 'sidebar.json
 # In pixels. The icons take what they need when a theme gives them more room.
 WIDTH = 56
 REDUCE = 'nautilus-plus-compact-sidebar'
-
-
-def find(widget, match):
-    """The first widget that matches, among this one and those it contains."""
-    if match(widget):
-        return widget
-    child = widget.get_first_child()
-    while child:
-        found = find(child, match)
-        if found:
-            return found
-        child = child.get_next_sibling()
-    return None
+# The link leads back to the project.
+TOOLS = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'tools')
+if TOOLS not in sys.path:
+    sys.path.append(TOOLS)
+from main_menu import add_entry, find  # noqa: E402
 
 
 def named(widget, name):
@@ -90,7 +82,7 @@ class Sidebar:
         self.action = Gio.SimpleAction.new_stateful(REDUCE, None, GLib.Variant('b', choice.is_compact))
         self.action.connect('activate', lambda *_: choice.switch())
         window.add_action(self.action)
-        self.add_entry(menu.get_menu_model())
+        add_entry(window, 'Réduire la barre latérale', f'win.{REDUCE}')
 
         # There is no room for two buttons side by side: the search goes under the menu.
         self.search = find(header, lambda widget: isinstance(widget, Gtk.ToggleButton)
@@ -107,19 +99,6 @@ class Sidebar:
         self.places.connect('items-changed', self.show)
         split.connect('notify::collapsed', self.show)
         self.show()
-
-    @staticmethod
-    def add_entry(menu):
-        """In a group of its own, above « Préférences »."""
-        def has_preferences(section):
-            actions = (section.get_item_attribute_value(place, 'action') for place in range(section.get_n_items()))
-            return any(action and action.unpack() == 'app.preferences' for action in actions)
-
-        sections = [menu.get_item_link(number, 'section') for number in range(menu.get_n_items())]
-        place = next((number for number, section in enumerate(sections) if section and has_preferences(section)), -1)
-        group = Gio.Menu()
-        group.append('Réduire la barre latérale', f'win.{REDUCE}')
-        menu.insert_section(place, None, group)
 
     def show(self, *_):
         is_compact = self.choice.is_compact and not self.split.get_collapsed()
