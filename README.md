@@ -31,9 +31,11 @@ Testé avec Nautilus 51.2 sur Fedora 45.
 
    `ImageMagick-heic` ne sert qu'aux photos HEIC. La colonne Durée utilise `ffprobe`, fourni avec FFmpeg. Les photos d'iPhone demandent aussi un décodeur HEVC, que Fedora ne fournit pas : c'est le paquet `libheif-freeworld` de RPM Fusion.
 
-2. Depuis le dossier du projet, lier les extensions :
+2. Télécharger le projet, dans un dossier à garder, puis lier les extensions :
 
    ```sh
+   git clone https://github.com/cgreg21/nautilus-plus.git
+   cd nautilus-plus
    mkdir -p ~/.local/share/nautilus-python/extensions
    ln -s "$PWD"/*.py ~/.local/share/nautilus-python/extensions/
    ```
@@ -70,3 +72,7 @@ nautilus
 ```
 
 Elles s'affichent dans le terminal.
+
+## Licence
+
+Nautilus Plus est un logiciel libre, distribué selon les termes de la licence publique générale GNU (GPL), version 3 ou, à votre choix, toute version ultérieure. Il est fourni sans aucune garantie. Le texte complet est dans le fichier [LICENSE](LICENSE).
