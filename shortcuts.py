@@ -52,7 +52,9 @@ class Command:
         """Returns False when there is nothing to do here."""
         view = find(slot, lambda widget: GObject.type_name(widget) == 'NautilusFilesView')
         if self.action:
-            return bool(view) and view.activate_action(self.action, None)
+            # The actions of the window work everywhere, even where there are no files.
+            place = slot if self.action.startswith('win.') else view
+            return bool(place) and place.activate_action(self.action, None)
         files, folder = selected(slot), slot.get_property('location')
         items = self.provider.get_file_items(files) if files and hasattr(self.provider, 'get_file_items') else []
         if folder and hasattr(self.provider, 'get_background_items'):
@@ -94,8 +96,10 @@ def commands():
     new, checksum = provider('new-file', 'NewFileMenu'), provider('checksum', 'ChecksumMenu')
     images, tags = provider('image-actions', 'ImageMenu'), provider('color-tags', 'TagMenu')
     search = provider('find-by-color', 'FindByColorMenu')
+    go = [Command('go-to-folder', 'Aller à un dossier', '<Control>g', action='win.nautilus-plus-go-to-folder')]
     groups = [
         ('Dossier', [
+            *(go if 'go-to-folder' in sys.modules else []),
             Command('console', 'Ouvrir dans la console', 'F4', action=CONSOLE),
             Command('code', 'Ouvrir dans VS Code', '<Control><Alt>e', code,
                     ('OpenInCode::Selection', 'OpenInCode::Open')),
