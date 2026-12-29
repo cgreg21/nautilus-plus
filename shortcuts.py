@@ -96,6 +96,7 @@ def commands():
     new, checksum = provider('new-file', 'NewFileMenu'), provider('checksum', 'ChecksumMenu')
     images, tags = provider('image-actions', 'ImageMenu'), provider('color-tags', 'TagMenu')
     search, move = provider('find-by-color', 'FindByColorMenu'), provider('move-to', 'MoveMenu')
+    paste = provider('paste-text', 'PasteTextMenu')
     go = [Command('go-to-folder', 'Aller à un dossier', '<Control>g', action='win.nautilus-plus-go-to-folder')]
     groups = [
         ('Dossier', [
@@ -104,6 +105,7 @@ def commands():
             Command('code', 'Ouvrir dans VS Code', '<Control><Alt>e', code,
                     ('OpenInCode::Selection', 'OpenInCode::Open')),
             Command('new-file', 'Nouveau fichier vide', '<Control><Alt>n', new, ('NewFile::Open',)),
+            Command('paste-text', 'Coller le texte en fichier', '', paste, ('PasteText::Open',)),
             Command('find-by-color', 'Rechercher par couleur', '<Control><Alt>f', search, ('FindByColor::Open',)),
         ]),
         ('Sélection', [

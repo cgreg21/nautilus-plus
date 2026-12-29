@@ -20,6 +20,7 @@ Testé avec Nautilus 51.2 sur Fedora 45.
 | `move-to.py` | Clic droit → Déplacer vers un dossier récent |
 | `open-in-code.py` | Clic droit → Ouvrir dans VS Code |
 | `new-file.py` | Clic droit sur le fond → Nouveau fichier vide, puis son nom |
+| `paste-text.py` | Ctrl+V d'un texte copié, ou clic droit sur le fond → Coller le texte en fichier |
 | `image-actions.py` | Clic droit → Modifier l'image : convertir, réduire, pivoter, retirer les métadonnées |
 | `checksum.py` | Clic droit → Somme de contrôle, comparée à celle du presse-papiers |
 | `color-tags.py` | Clic droit → Étiquettes de couleur, et leur colonne |
@@ -67,6 +68,10 @@ Les colonnes sont masquées au départ : en vue liste (Ctrl+1), les cocher dans 
 
 `move-to.py` propose jusqu'à huit dossiers : les dernières destinations, puis les dossiers les plus utilisés et les signets. Avec `go-to-folder.py`, « Autre dossier… » (Ctrl+Alt+M avec `shortcuts.py`) en trouve un autre en quelques lettres. C'est Nautilus qui déplace : il demande quoi faire si un fichier du même nom existe, et Ctrl+Z annule.
 
+## Coller un texte en fichier
+
+`paste-text.py` demande un nom avant de créer le fichier, avec une terminaison proposée selon le texte (`.txt`, `.html`, `.json`, `.sh`…). Un fichier qui existe n'est jamais remplacé : le nouveau prend un numéro. Les images copiées n'en ont pas besoin, Nautilus les colle déjà en fichiers.
+
 ## Dernière session
 
 `last-session.py` rouvre les onglets quand Nautilus s'ouvre de lui-même sur le dossier personnel. Quand une autre application lui demande un dossier précis, il montre ce dossier, et la session reste pour la fois suivante. Les dossiers disparus sont ignorés, et l'onglet d'un partage réseau revient quand le partage est connecté. Les adresses des onglets sont enregistrées sur l'ordinateur ; désactiver la fonction les efface.
@@ -89,7 +94,7 @@ Les raccourcis choisis sont dans `~/.config/nautilus-plus/shortcuts.json`, l'ét
 
 ## Si quelque chose ne marche pas
 
-Certaines fonctions s'appuient sur l'interface interne de Nautilus, qui peut changer d'une version à l'autre : la barre d'état, les aperçus et leur panneau, la barre latérale réduite, les icônes de signets, la dernière session, « Aller à un dossier », les partages anonymes et l'entrée de menu de leur reconnexion, les raccourcis, Retour arrière, le nouveau fichier vide et la colonne Taille réelle. Pour voir les erreurs :
+Certaines fonctions s'appuient sur l'interface interne de Nautilus, qui peut changer d'une version à l'autre : la barre d'état, les aperçus et leur panneau, la barre latérale réduite, les icônes de signets, la dernière session, « Aller à un dossier », Ctrl+V d'un texte, les partages anonymes et l'entrée de menu de leur reconnexion, les raccourcis, Retour arrière, le nouveau fichier vide et la colonne Taille réelle. Pour voir les erreurs :
 
 ```sh
 nautilus -q
