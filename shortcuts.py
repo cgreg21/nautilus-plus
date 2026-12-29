@@ -95,7 +95,7 @@ def commands():
     copy, code = provider('copy-path', 'CopyPathMenu'), provider('open-in-code', 'OpenInCodeMenu')
     new, checksum = provider('new-file', 'NewFileMenu'), provider('checksum', 'ChecksumMenu')
     images, tags = provider('image-actions', 'ImageMenu'), provider('color-tags', 'TagMenu')
-    search = provider('find-by-color', 'FindByColorMenu')
+    search, move = provider('find-by-color', 'FindByColorMenu'), provider('move-to', 'MoveMenu')
     go = [Command('go-to-folder', 'Aller à un dossier', '<Control>g', action='win.nautilus-plus-go-to-folder')]
     groups = [
         ('Dossier', [
@@ -112,6 +112,7 @@ def commands():
             Command('copy-name', 'Copier le nom', '', copy, ('CopyPath::SelectionName', 'CopyPath::OpenName')),
             Command('copy-shell', 'Copier le chemin pour le terminal', '', copy,
                     ('CopyPath::SelectionShell', 'CopyPath::OpenShell')),
+            Command('move-to', 'Déplacer vers un autre dossier', '<Control><Alt>m', move, ('MoveTo::Other',)),
             Command('checksum', 'Somme de contrôle', '', checksum, ('Checksum::Selection',)),
         ]),
         ('Étiquettes', [Command(f'tag-{key}', label, '', tags, (f'ColorTags::{key}',))

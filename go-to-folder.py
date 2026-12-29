@@ -24,9 +24,7 @@ gi.require_version('Pango', '1.0')
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, Pango  # noqa: E402
 
 VISITS = os.path.join(GLib.get_user_config_dir(), 'nautilus-plus', 'folder-visits.json')
-BOOKMARKS = os.path.join(GLib.get_user_config_dir(), 'gtk-3.0', 'bookmarks')
 GO = 'nautilus-plus-go-to-folder'
-HOME = GLib.get_home_dir()
 # The other places of Files are one click away, and the results of a search are not a folder.
 IGNORED = ('trash', 'recent', 'starred', 'x-network-view', 'x-nautilus-search')
 # In milliseconds: a folder that is only crossed does not count.
@@ -44,22 +42,13 @@ TOOLS = os.path.join(os.path.dirname(os.path.realpath(__file__)), 'tools')
 if TOOLS not in sys.path:
     sys.path.append(TOOLS)
 from main_menu import add_entry  # noqa: E402
+from places import HOME, bookmarks, path_of, usual  # noqa: E402
 
 
 def simple(text):
     """In lower case, without accents."""
     return ''.join(letter for letter in unicodedata.normalize('NFD', text.casefold())
                    if not unicodedata.combining(letter))
-
-
-def path_of(file):
-    """As it is shown: the home folder is « ~ »."""
-    path = file.get_path() if file.is_native() else None
-    if path is None:
-        return file.get_parse_name()
-    if path == HOME:
-        return '~'
-    return f'~{path[len(HOME):]}' if path.startswith(HOME.rstrip('/') + '/') else path
 
 
 class Folder:
@@ -69,7 +58,7 @@ class Folder:
         self.file = Gio.File.new_for_uri(uri)
         self.points = points
         self.is_visited = is_visited
-        self.path = GLib.filename_display_name(path_of(self.file))
+        self.path = path_of(self.file)
         self.name = label or GLib.filename_display_name(self.file.get_basename() or uri)
         self.words = simple(f'{self.path} {self.name}')
         self.simple_name = simple(self.name)
@@ -173,11 +162,17 @@ class Visits:
         except (OSError, GLib.Error) as error:
             print(f'nautilus-plus: the visited folders are not saved: {error}', file=sys.stderr)
 
+    def best(self, number):
+        """The addresses that are used the most."""
+        now = time.time()
+        return sorted(self.known, key=lambda uri: self.worth(*self.known[uri], now), reverse=True)[:number]
+
     def folders(self):
         """What to propose, by address, before looking inside."""
         now = time.time()
         folders = {uri: Folder(uri, self.worth(*visit, now), is_visited=True) for uri, visit in self.known.items()}
-        for uri, label, points in [*bookmarks(), *usual()]:
+        kept = [(uri, label, 0.5) for uri, label in bookmarks()] + [(uri, None, 0.25) for uri in usual()]
+        for uri, label, points in kept:
             if uri not in folders:
                 folders[uri] = Folder(uri, points, label)
             elif label:
@@ -185,32 +180,13 @@ class Visits:
         return folders
 
 
-def bookmarks():
-    try:
-        with open(BOOKMARKS, encoding='utf-8') as file:
-            lines = file.read().splitlines()
-    except (OSError, ValueError):
-        return
-    for line in lines:
-        uri, _space, label = line.strip().partition(' ')
-        if '://' in uri and Gio.File.new_for_uri(uri).get_path() != HOME:
-            # Files writes the addresses in one way, the file of the bookmarks may have another.
-            yield Gio.File.new_for_uri(uri).get_uri(), label or None, 0.5
-
-
-def usual():
-    for number in range(GLib.UserDirectory.N_DIRECTORIES):
-        path = GLib.get_user_special_dir(number)
-        if path and path.rstrip('/') != HOME.rstrip('/'):
-            yield Gio.File.new_for_path(path).get_uri(), None, 0.25
-
-
 class Chooser:
-    """The window with the letters and the folders."""
+    """The window with the letters and the folders. It opens the folder, or gives its address to another extension."""
 
-    def __init__(self, visits, window):
+    def __init__(self, visits, window, title='Aller à un dossier', use=None):
         self.visits = visits
         self.window = window
+        self.use = use
         self.cancellable = Gio.Cancellable()
         self.folders = visits.folders()
         self.shown = []
@@ -237,13 +213,14 @@ class Chooser:
         self.pages = Gtk.Stack(vexpand=True)
         self.pages.add_named(self.scroll, 'folders')
         self.pages.add_named(nothing, 'nothing')
-        hint = Gtk.Label(label='Entrée : ouvrir · Ctrl+Entrée : dans un nouvel onglet', margin_top=6, margin_bottom=8,
+        hint = Gtk.Label(label='Entrée : choisir ce dossier' if use else
+                         'Entrée : ouvrir · Ctrl+Entrée : dans un nouvel onglet', margin_top=6, margin_bottom=8,
                          ellipsize=Pango.EllipsizeMode.END, css_classes=['dim-label', 'caption'])
         view = Adw.ToolbarView(content=self.pages)
         view.add_top_bar(Adw.HeaderBar())
         view.add_top_bar(self.entry)
         view.add_bottom_bar(hint)
-        self.dialog = Adw.Dialog(title='Aller à un dossier', child=view, content_width=520, content_height=520,
+        self.dialog = Adw.Dialog(title=title, child=view, content_width=520, content_height=520,
                                  focus_widget=self.entry)
         self.dialog.connect('closed', self.on_closed)
         slot = window.get_property('active-slot')
@@ -400,6 +377,9 @@ class Chooser:
 
     def open(self, uri, in_tab=False):
         self.dialog.close()
+        if self.use:
+            self.use(uri)
+            return
         slot = self.window.get_property('active-slot')
         if in_tab or not slot:
             # Goes to the tab that already shows it, if there is one.

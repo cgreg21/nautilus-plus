@@ -17,6 +17,7 @@ Testé avec Nautilus 51.2 sur Fedora 45.
 | `last-session.py` | Onglets et fenêtres de la dernière fois rouverts avec Nautilus, réglable dans le menu principal (☰) → Rouvrir la dernière session |
 | `bookmark-icons.py` | Une icône par signet dans la barre latérale : l'initiale de son nom, ou une icône au choix (clic droit → Icône du signet) |
 | `copy-path.py` | Clic droit → Copier le chemin (complet, nom seul, pour le terminal) |
+| `move-to.py` | Clic droit → Déplacer vers un dossier récent |
 | `open-in-code.py` | Clic droit → Ouvrir dans VS Code |
 | `new-file.py` | Clic droit sur le fond → Nouveau fichier vide, puis son nom |
 | `image-actions.py` | Clic droit → Modifier l'image : convertir, réduire, pivoter, retirer les métadonnées |
@@ -62,6 +63,10 @@ Les colonnes sont masquées au départ : en vue liste (Ctrl+1), les cocher dans 
 
 `go-to-folder.py` propose les dossiers déjà ouverts, les signets, les dossiers habituels et leurs sous-dossiers. Les plus utilisés viennent en premier, et une visite compte moitié moins après un mois. Entrée ouvre le dossier, Ctrl+Entrée l'ouvre dans un nouvel onglet. La croix d'une ligne oublie ses visites. Le raccourci Ctrl+G demande `shortcuts.py`. La liste reste sur l'ordinateur.
 
+## Déplacer vers un dossier récent
+
+`move-to.py` propose jusqu'à huit dossiers : les dernières destinations, puis les dossiers les plus utilisés et les signets. Avec `go-to-folder.py`, « Autre dossier… » (Ctrl+Alt+M avec `shortcuts.py`) en trouve un autre en quelques lettres. C'est Nautilus qui déplace : il demande quoi faire si un fichier du même nom existe, et Ctrl+Z annule.
+
 ## Dernière session
 
 `last-session.py` rouvre les onglets quand Nautilus s'ouvre de lui-même sur le dossier personnel. Quand une autre application lui demande un dossier précis, il montre ce dossier, et la session reste pour la fois suivante. Les dossiers disparus sont ignorés, et l'onglet d'un partage réseau revient quand le partage est connecté. Les adresses des onglets sont enregistrées sur l'ordinateur ; désactiver la fonction les efface.
@@ -80,7 +85,7 @@ Pour retirer une extension, supprimer son lien, puis relancer Nautilus :
 rm ~/.local/share/nautilus-python/extensions/status-bar.py
 ```
 
-Les raccourcis choisis sont dans `~/.config/nautilus-plus/shortcuts.json`, l'état de la barre latérale dans `sidebar.json`, celui du panneau d'aperçu dans `preview-panel.json`, la dernière session dans `last-session.json`, les dossiers visités dans `folder-visits.json`, les icônes de signets dans `bookmark-icons.json`, les partages anonymes dans `smb-anonymous.json` et ceux à reconnecter dans `smb-reconnect.json`, au même endroit. Les étiquettes sont dans les fichiers eux-mêmes (attribut `user.xdg.tags`).
+Les raccourcis choisis sont dans `~/.config/nautilus-plus/shortcuts.json`, l'état de la barre latérale dans `sidebar.json`, celui du panneau d'aperçu dans `preview-panel.json`, la dernière session dans `last-session.json`, les dossiers visités dans `folder-visits.json`, les dernières destinations dans `move-to.json`, les icônes de signets dans `bookmark-icons.json`, les partages anonymes dans `smb-anonymous.json` et ceux à reconnecter dans `smb-reconnect.json`, au même endroit. Les étiquettes sont dans les fichiers eux-mêmes (attribut `user.xdg.tags`).
 
 ## Si quelque chose ne marche pas
 
